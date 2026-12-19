@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TerraMap</string>
+    <string name="choose_world_file">Choose a Terraria world (.wld)</string>
+    <string name="image_saved">Image saved to %1$s</string>
+    <string name="image_save_failed">Could not save the image</string>
+    <string name="assets_missing_title">网页资源没有打包进 APK</string>
+    <string name="assets_missing_body">APK 中缺少 assets/index.html。请在电脑上进入 terramap-mobile 目录，执行 npm ci 和 npm run build，然后重新执行 ./gradlew assembleDebug（不要加 -PskipWebBuild）。构建完成后可用命令确认：unzip -l app/build/outputs/apk/debug/app-debug.apk | grep assets/index.html</string>
+</resources>

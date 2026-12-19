@@ -1,0 +1,108 @@
+plugins {
+    id 'com.android.application'
+}
+
+// This build script lives in android/app/, so the web project (package.json,
+// vite.config.ts, dist/) is two levels up, at the repository root.
+def webProjectDir = file('../..')
+def webDistDir = new File(webProjectDir, 'dist')
+def webAssetsDir = file('src/main/assets')
+def isWindows = System.getProperty('os.name').toLowerCase().contains('windows')
+def skipWebBuild = project.hasProperty('skipWebBuild')
+
+// Installs the web dependencies on the first build (npm ci).
+tasks.register('installWebDeps', Exec) {
+    group = 'web'
+    description = 'Installs the TerraMap web app dependencies when node_modules is missing.'
+    workingDir webProjectDir
+    onlyIf { !skipWebBuild && !new File(webProjectDir, 'node_modules').exists() }
+    if (isWindows) {
+        commandLine 'cmd', '/c', 'npm ci'
+    } else {
+        commandLine 'npm', 'ci'
+    }
+}
+
+// Runs `npm run build` in the web project, then copies dist/ into assets/ so
+// the APK ships with the current UI. Pass -PskipWebBuild to reuse an existing
+// dist/ (e.g. when Node is not on PATH for Gradle).
+tasks.register('buildWebApp', Exec) {
+    group = 'web'
+    description = 'Builds the TerraMap web app (npm run build).'
+    dependsOn 'installWebDeps'
+    workingDir webProjectDir
+    onlyIf { !skipWebBuild }
+    if (isWindows) {
+        commandLine 'cmd', '/c', 'npm run build'
+    } else {
+        commandLine 'npm', 'run', 'build'
+    }
+}
+
+tasks.register('syncWebAssets') {
+    group = 'web'
+    description = 'Copies dist/ into app/src/main/assets so WebViewAssetLoader can serve it.'
+    dependsOn 'buildWebApp'
+    doFirst {
+        if (!new File(webDistDir, 'index.html').exists()) {
+            throw new GradleException(
+                "Web build not found at ${webDistDir.absolutePath}.\n" +
+                "Build it first with: npm ci && npm run build (in ${webProjectDir.absolutePath})"
+            )
+        }
+    }
+    doLast {
+        delete webAssetsDir
+        copy {
+            from webDistDir
+            into webAssetsDir
+        }
+        if (!new File(webAssetsDir, 'index.html').exists()) {
+            throw new GradleException(
+                "Failed to copy the web app into ${webAssetsDir.absolutePath}."
+            )
+        }
+        println "Copied web app from ${webDistDir.absolutePath} to ${webAssetsDir.absolutePath}"
+    }
+}
+
+// Make sure the web assets exist before any variant merges its assets.
+// `preBuild` alone is not a guaranteed dependency of merge*Assets in every
+// AGP version, so wire the merge tasks explicitly too.
+tasks.named('preBuild').configure {
+    dependsOn 'syncWebAssets'
+}
+tasks.configureEach { task ->
+    if (task.name.startsWith('merge') && task.name.endsWith('Assets')) {
+        task.dependsOn 'syncWebAssets'
+    }
+}
+
+android {
+    namespace 'io.github.terramap.mobile'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.terramap.mobile'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.13'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

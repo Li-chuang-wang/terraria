@@ -1,0 +1,123 @@
+canvas {
+  image-rendering: optimizeSpeed;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  -ms-interpolation-mode: nearest-neighbor;
+}
+
+/* ---------- Mobile / touch ---------- */
+
+/* The map surface owns every touch gesture: no page scrolling, no text
+   selection, no long-press callout while dragging the map. */
+.map-surface {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: contain;
+}
+
+/* Avoid iOS/Android zooming the layout when a form control gets focus. */
+@media (max-width: 900px) {
+  input,
+  textarea,
+  .ant-input,
+  .ant-input-affix-wrapper,
+  .ant-input-number-input,
+  .ant-select-selection-search-input,
+  .ant-select-selection-placeholder,
+  .ant-select-selection-item {
+    font-size: 16px !important;
+  }
+}
+
+/* Compact app bar shown on phones (desktop navbar is hidden instead). */
+.mobile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  padding-top: calc(6px + env(safe-area-inset-top, 0px));
+}
+
+/* useVisualViewportHeight() keeps --app-vh in sync with the visible area so
+   the layout shrinks when the soft keyboard opens instead of being covered. */
+@media (max-width: 900px) {
+  html,
+  body,
+  #root {
+    height: var(--app-vh, 100dvh) !important;
+  }
+}
+
+.mobile-header-brand {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.mobile-header-title {
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.mobile-header-world {
+  font-size: 12px;
+  opacity: 0.65;
+  max-width: 38vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Bottom action bar: one thumb-friendly row, scrollable if very narrow. */
+.mobile-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  border-top: 1px solid rgba(128, 128, 128, 0.18);
+}
+
+.mobile-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-nav .mobile-nav-icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  font-size: 18px;
+}
+
+/* Help panel: less horizontal padding on narrow screens. */
+@media (max-width: 640px) {
+  .help-panel {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  .help-panel .ant-table-wrapper {
+    overflow-x: auto;
+  }
+}
+
+/* Keep bottom controls clear of the gesture bar. */
+@media (max-width: 900px) {
+  .mobile-nav {
+    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+}
