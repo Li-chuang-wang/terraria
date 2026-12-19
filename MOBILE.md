@@ -35,6 +35,12 @@
   - `AndroidSaver` JS 桥：底部栏「保存图片」把 PNG 存到 `Download/TerraMap`（Android 10+；更老系统存到应用 Pictures 目录）；
   - 旋转屏幕不重建 Activity（`configChanges`），由网页自身响应式适配。
 
+### 固定签名（覆盖升级）
+
+仓库的 Secrets 里有 `DEBUG_KEYSTORE_BASE64`（固定 debug keystore 的 base64，密码 `android`，别名 `androiddebugkey`）。工作流会把它解码成临时文件，通过 `DEBUG_KEYSTORE_PATH` 交给 Gradle，因此每次构建的签名证书相同，新版 APK 可以直接覆盖安装旧版，不会因为签名不同而安装失败。首次从旧的随机 debug 签名切换过来时仍需卸载一次。
+
+keystore 备份在仓库之外（不要提交到仓库、不要发到公开地方）；如果丢失，就无法再为已安装的 App 发布可覆盖升级的版本。
+
 ### 没有电脑：用 GitHub Actions 云端编译（推荐）
 
 不需要本地电脑，只要能把工程放到 GitHub（网页版手机浏览器即可操作）。仓库根目录必须是 `terramap-mobile/` 的内容（保持 `src/`、`public/`、`android/`、`.github/` 等目录结构）。

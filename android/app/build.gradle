@@ -82,6 +82,23 @@ android {
     namespace 'io.github.terramap.mobile'
     compileSdk 35
 
+    signingConfigs {
+        debug {
+            // GitHub Actions decodes the fixed debug keystore (stored as the
+            // DEBUG_KEYSTORE_BASE64 repository secret) to this path so every
+            // build is signed with the same key. Without it, Gradle falls back
+            // to its usual machine-local debug keystore.
+            def debugKeystorePath = System.getenv('DEBUG_KEYSTORE_PATH')
+            if (debugKeystorePath != null && file(debugKeystorePath).exists()) {
+                storeFile file(debugKeystorePath)
+                storeType 'PKCS12'
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
+    }
+
     defaultConfig {
         applicationId 'io.github.terramap.mobile'
         minSdk 24

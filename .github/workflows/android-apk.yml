@@ -64,11 +64,32 @@ jobs:
           test -f android/app/src/main/assets/index.html
           ls -la android/app/src/main/assets | head
 
+      # A fixed keystore (kept in the DEBUG_KEYSTORE_BASE64 secret) makes every
+      # build's signature identical, so new APKs install over the old one.
+      - name: Prepare fixed signing keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::error::DEBUG_KEYSTORE_BASE64 repository secret is missing"
+            exit 1
+          fi
+          echo "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/debug.keystore"
+          ls -l "$RUNNER_TEMP/debug.keystore"
+
       - name: Build debug APK
         working-directory: android
+        env:
+          DEBUG_KEYSTORE_PATH: ${{ runner.temp }}/debug.keystore
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug -PskipWebBuild --no-daemon
+
+      - name: Verify APK signature
+        working-directory: android
+        run: |
+          APKSIGNER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}" -path '*/build-tools/*/apksigner' -type f | sort | tail -n 1)"
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -E 'Signer|SHA-256'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
