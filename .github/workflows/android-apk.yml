@@ -40,12 +40,17 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - uses: android-actions/setup-android@v3
-
+      # GitHub's ubuntu-latest image already ships the Android SDK. Only the
+      # platform/build-tools we target need installing. (The older
+      # android-actions/setup-android@v3 action runs `sdkmanager tools`, which
+      # current cmdline-tools no longer provide, and fails.)
       - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER="$(find "$SDK" -path '*/cmdline-tools/*/bin/sdkmanager' -type f | head -n 1)"
+          echo "Using $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install web dependencies
         run: npm ci
