@@ -175,13 +175,6 @@ export default function AppContent() {
   // All of the world's pylons, for the Pylons menu (unexplored ones are disabled there).
   const pylons = useMemo(() => world ? findPylons(world) : [], [world]);
 
-  // Counts finished world loads (and reloads), so the footer can request an ad
-  // for the new content without being handed the WorldData itself.
-  const [worldLoadCount, setWorldLoadCount] = useState(0);
-  useEffect(() => {
-    if (world) setWorldLoadCount((count) => count + 1);
-  }, [world]);
-
   const {
     findBlock,
     goToTile,
@@ -566,7 +559,7 @@ export default function AppContent() {
             />
           )}
           <Layout.Footer style={{ padding: 0 }}>
-            <StatusBar selectedTile={hoveredTile} status={highlightStatus ?? status} isLoading={isWorldLoading || !!highlightStatus} world={worldPosition} worldLoadCount={worldLoadCount} />
+            <StatusBar selectedTile={hoveredTile} status={highlightStatus ?? status} isLoading={isWorldLoading || !!highlightStatus} world={worldPosition} />
           </Layout.Footer>
         </Layout>
 

@@ -10,10 +10,11 @@
 | `src/components/MobileHeader.tsx`（新增） | 手机顶部栏：TerraMap、当前世界名、打开世界、重新加载、主题、语言、更多（赞助/GitHub/关于/指南） |
 | `src/components/MobileNav.tsx`（新增） | 手机底部操作栏：更多菜单（信息面板、电线、传送塔、前往坐标/地牢/出生点、隐藏指示器、遮罩透明度、重新加载、保存图片）、选择方块、高亮、清除、上一处/下一处、放大/缩小、适应屏幕 |
 | `src/components/CoordinateModal.tsx`（新增） | 替代 `window.prompt()` 的坐标输入弹窗（安卓 WebView 默认不弹 prompt） |
+| `src/components/StatusBar.tsx` | 移除底部 `FooterAd`（广告与“捐助 / 在 GitHub 上点星”支持条），状态栏只保留方块信息 |
 | `src/components/CanvasContainer.tsx` | 触摸点选：单指轻点选取；第二根手指出现即视为平移/捏合，不触发点选；触摸双击隐藏指示器；鼠标悬停仅鼠标触发；画布禁用页面滚动/文本选择/长按菜单；`saveImage` 支持原生 `AndroidSaver` 桥接 |
 | `src/hooks/usePanZoom.ts` | 开启 `pinchAndPan`（双指缩放时仍可平移），保留 `touch-action: none` |
 | `src/hooks/useTileSelection.ts` | 「前往位置」不再用 `prompt()`，改为回调让 UI 弹坐标窗 |
-| `src/AppContent.tsx` | 手机端渲染 `MobileHeader` + `MobileNav`；桌面导航栏保留挂载但隐藏（保证打开文件的 `<input>` ref 不失效）；接入坐标弹窗 |
+| `src/AppContent.tsx` | 手机端渲染 `MobileHeader` + `MobileNav`；桌面导航栏保留挂载但隐藏（保证打开文件的 `<input>` ref 不失效）；接入坐标弹窗；移除只被 FooterAd 使用的 `worldLoadCount` 状态 |
 | `src/index.css` | 移动端样式：安全区、触摸目标 44px、输入框 16px 防聚焦缩放、底部栏、帮助页窄屏内边距、`--app-vh` |
 | `index.html` | viewport 增加 `viewport-fit=cover, maximum-scale=1, user-scalable=no` |
 | `src/i18n/*.json` | 新增 `go_to_location_title`、`x_coordinate`、`y_coordinate`（中/英/西/葡/俄） |
@@ -42,7 +43,7 @@
 
 1. 新建 GitHub 仓库，把工程上传进去（上传方式见下方“上传工程”）。
 2. 打开仓库的 **Actions** 页，左侧选 **Build Android APK**，点 **Run workflow**（推送到 `main` 也会自动触发）。
-3. 等几分钟，进入这次运行的页面，在 **Artifacts** 下载 `TerraMap-Android-debug`（zip），解压得到 `app-debug.apk`。
+3. 等几分钟，进入这次运行的页面，在 **Artifacts** 下载 `TerraMap-Android-debug`（zip），解压得到 `app-debug.apk`；同时 APK 会自动发布到仓库 **Releases** 的 `android-latest`（匿名可直接下载：`https://github.com/<用户名>/<仓库名>/releases/download/android-latest/TerraMap-Android-debug.apk`）。
 4. 在手机上安装（允许“安装未知来源应用”）。
 
 **方式 B：不装 APK，用手机浏览器打开（网页版）**

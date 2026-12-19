@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import type { Status } from '../lib/status';
 import type { WorldPosition } from '../lib/tileDisplayFields';
 import type { WorldTile } from '../types/settings';
-import { FooterAd } from './FooterAd';
 import TileTags from './TileTags';
 
 interface StatusBarProps {
@@ -11,11 +10,9 @@ interface StatusBarProps {
   selectedTile: WorldTile | null;
   status?: Status;
   world?: WorldPosition;
-  /** Changes whenever a world finishes loading (see FooterAd). */
-  worldLoadCount: number;
 }
 
-export function StatusBar({ isLoading, selectedTile, status, world, worldLoadCount }: StatusBarProps) {
+export function StatusBar({ isLoading, selectedTile, status, world }: StatusBarProps) {
   const { t } = useTranslation();
 
   const {
@@ -41,7 +38,6 @@ export function StatusBar({ isLoading, selectedTile, status, world, worldLoadCou
           )}
         </Space>
       </span>
-      <FooterAd contentKey={worldLoadCount} />
     </Space>
   );
 }

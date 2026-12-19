@@ -17,7 +17,7 @@ on:
       - '.github/workflows/android-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-apk-${{ github.ref }}
@@ -76,3 +76,20 @@ jobs:
           name: TerraMap-Android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      # Publish the same APK to Releases so it can be downloaded anonymously
+      # (Actions artifacts require signing in to GitHub).
+      # Direct link:
+      # https://github.com/<owner>/<repo>/releases/download/android-latest/TerraMap-Android-debug.apk
+      - name: Publish APK to Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk TerraMap-Android-debug.apk
+          TAG="android-latest"
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "TerraMap Android（自动构建）" \
+              --notes "TerraMap 手机版 Android APK。点击下方 Assets 里的 TerraMap-Android-debug.apk 即可下载安装。该 Release 由 GitHub Actions 自动更新，每次构建覆盖同一个附件。"
+          fi
+          gh release upload "$TAG" TerraMap-Android-debug.apk --repo "$GITHUB_REPOSITORY" --clobber
